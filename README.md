@@ -1,39 +1,45 @@
 # ADM Security
 
-Plateforme de sécurité Windows native, orientée défense active et validation offensive autorisée.
+Plateforme de sécurité endpoint et réseau, orientée défense, auditabilité et exploitation locale.
 
-## Périmètre
+## Persistance et base de données
 
-- Antivirus : inventaire, empreintes SHA-256, règles de détection explicites et analyse non destructive.
-- EDR/HIDS : collecte d'événements et détection comportementale (intégrations Windows à implémenter et valider).
-- NIDS/IDS : analyse de télémétrie réseau et alertes.
-- IPS : politiques de blocage en mode audit par défaut, avec liste d'autorisation, expiration et journalisation.
-- Pare-feu : intégration Windows Filtering Platform (WFP), uniquement après validation dédiée.
-- Tests offensifs autorisés : vérifications de configuration, découverte de services sur cibles explicitement autorisées et scénarios locaux de simulation. Aucun exploit, déni de service, vol d'identifiants, persistance offensive ou ciblage tiers.
-- Remédiation : neutralisation et suppression uniquement lorsque la détection est suffisamment fiable; quarantaine facultative; vérification post-action et journal d'audit.
+ADM Security embarque SQLite (rusqlite + SQLite bundled). La base est créée automatiquement, versionnée et conserve les exécutions d'analyse ainsi que les détections, empreintes SHA-256 et identifiants de signatures. Les écritures sont transactionnelles; WAL, clés étrangères et synchronisation FULL sont activés.
 
-## État honnête
+- Windows : `%LOCALAPPDATA%\ADM Security\data\security.db`
+- Linux/macOS : `$XDG_DATA_HOME/ADM Security/data/security.db` ou `~/.local/share/ADM Security/data/security.db`
+- Chemin personnalisé : variable d'environnement `ADM_SECURITY_DB`
 
-Ce dépôt démarre comme une base d'ingénierie. Il ne constitue pas encore un antivirus opérationnel et ne protège pas encore une machine. Les pilotes, hooks noyau, flux ETW, intégration WFP, signatures, mises à jour sécurisées et validations sur matériel réel restent à développer.
+Commandes : `adm-security db status`, `adm-security db integrity`. Chaque commande `scan` et `scan-dir` persiste ses résultats avant de retourner.
 
-Les résultats de CI prouvent uniquement les tests exécutés par GitHub Actions. QEMU ou une simulation ne constituent pas une preuve sur matériel physique.
+## Fonctions actuellement livrées
 
-## Sécurité par défaut
+- SHA-256.
+- Analyse fichier et répertoire en lecture seule.
+- Persistance SQLite des exécutions et détections.
+- IDS sur événements JSON importés.
+- Moteur de politique IPS abstrait (aucun filtrage réseau natif).
+- Planificateur de remédiation avec garde-fous (aucune suppression/quarantaine réelle).
+- Journal d'audit JSONL.
+- Inventaire TCP limité à une IP explicitement autorisée.
 
-- Mode observation/audit; aucun blocage réseau automatique au premier démarrage.
-- Aucun effacement de fichiers en cas de détection incertaine.
-- Aucun scan hors des cibles explicitement autorisées.
-- Actions privilégiées désactivées tant qu'elles ne sont pas explicitement activées.
-- Toutes les décisions doivent être traçables.
+## État produit : PARTIAL — pas encore un antivirus/EDR complet
 
-## Développement
+La base de signatures intégrée contient uniquement un marqueur de test inoffensif. Aucun moteur multi-format, aucune base de signatures de production, aucune protection temps réel, aucune collecte ETW, aucune intégration Windows Defender, aucun blocage WFP, aucun service Windows et aucune remédiation effective ne sont encore livrés.
 
-Prérequis : Rust stable.
+Le stockage SQLite est opérationnel au niveau du code et doit être confirmé par la CI Windows. Il ne faut pas interpréter un scan sans correspondance comme une preuve d'innocuité.
+
+Aucune fonctionnalité DDoS offensive. Les fonctions de détection et d'atténuation prévues sont strictement défensives.
+
+## Validation
+
+Les tests du runner GitHub Actions valident le code sur le runner Windows. Ils ne prouvent pas le fonctionnement sur le poste physique. QEMU != validation matérielle.
 
 ```powershell
-cargo fmt --all -- --check
-cargo test --workspace
+cargo fmt --all
+cargo test --workspace --all-targets
 cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release --workspace
 ```
 
-Voir [SECURITY.md](SECURITY.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md) et [VALIDATION.md](docs/VALIDATION.md).
+Voir `docs/DATABASE.md`, `docs/USAGE.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION.md` et `SECURITY.md`.
