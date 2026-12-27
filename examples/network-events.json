@@ -1,0 +1,18 @@
+[
+  {"source":"192.0.2.44","kind":"AuthenticationFailure"},
+  {"source":"192.0.2.44","kind":"AuthenticationFailure"},
+  {"source":"192.0.2.44","kind":"AuthenticationFailure"},
+  {"source":"192.0.2.44","kind":"AuthenticationFailure"},
+  {"source":"192.0.2.44","kind":"AuthenticationFailure"},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":21}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":22}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":23}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":25}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":53}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":80}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":110}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":143}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":443}}},
+  {"source":"198.51.100.8","kind":{"ConnectionAttempt":{"destination_port":445}}},
+  {"source":"203.0.113.9","kind":{"DnsQuery":{"query":"malware-test.invalid"}}}
+]
