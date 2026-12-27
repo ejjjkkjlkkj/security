@@ -26,3 +26,10 @@ L'entrée IDS est un tableau JSON de NetworkEvent. Exemple fourni dans `examples
 
 ## Exemple d'intégration
 Les modules Rust peuvent être appelés depuis un futur service Windows. Le service devra valider la source des événements, leur horodatage, leur intégrité et leur provenance avant toute décision d'enforcement.
+
+Inventaire TCP borné d'un hôte explicitement autorisé :
+```powershell
+cargo run -- probe 127.0.0.1 22,80,443 --authorize 127.0.0.1
+```
+
+L'adresse passée à `--authorize` doit correspondre exactement à la cible. Le moteur refuse toute cible hors allowlist, limite la requête à 32 ports TCP, effectue des connexions séquentielles avec délai court et n'envoie aucun payload applicatif. N'utiliser que sur une machine administrée ou avec autorisation explicite.
