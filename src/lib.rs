@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
+pub mod audit;
 pub mod hash;
+pub mod ids;
+pub mod scan;
+pub mod signatures;
 pub mod policy;
 pub mod remediation;
 pub mod scope;
