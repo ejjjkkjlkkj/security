@@ -2,6 +2,7 @@
 pub mod audit;
 pub mod hash;
 pub mod ids;
+pub mod lab_probe;
 pub mod scan;
 pub mod signatures;
 pub mod policy;
