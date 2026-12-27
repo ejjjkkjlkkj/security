@@ -1,0 +1,28 @@
+name: Rust CI
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+        name: Formatting
+      - run: cargo test --workspace --all-targets
+        name: Tests
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+        name: Clippy
+      - run: cargo build --release --workspace
+        name: Release build
