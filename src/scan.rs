@@ -7,7 +7,7 @@ pub struct FileFinding {
     pub path: String,
     pub sha256: String,
     pub matched_signatures: Vec<String>,
-    pub verdict: &'static str,
+    pub verdict: String,
 }
 
 pub fn scan_file(path: &Path, database: &SignatureDatabase) -> io::Result<FileFinding> {
@@ -25,7 +25,7 @@ pub fn scan_file(path: &Path, database: &SignatureDatabase) -> io::Result<FileFi
     Ok(FileFinding {
         path: path.display().to_string(),
         sha256: digest,
-        verdict: if matches.is_empty() { "NO_MATCH" } else { "SIGNATURE_MATCH" },
+        verdict: if matches.is_empty() { "NO_MATCH".to_string() } else { "SIGNATURE_MATCH".to_string() },
         matched_signatures: matches,
     })
 }
