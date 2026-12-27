@@ -1,12 +1,17 @@
 # Validation et preuves
-| Contrôle | Preuve attendue | État |
+
+| Contrôle | État | Portée de la preuve |
 |---|---|---|
-| Rust format/tests/clippy | Exécution GitHub Actions | En attente du premier run |
-| Hash SHA-256 | Test du vecteur connu | Test automatisé ajouté |
-| Politique IPS | Tests audit/enforcement | Tests automatisés ajoutés |
-| Remédiation | Tests confiance/protection/approbation | Tests automatisés ajoutés |
-| Portée des tests autorisés | Test allowlist exacte | Test automatisé ajouté |
-| ETW/WFP | Tests Windows intégrés et validation sur hôte | Non implémenté |
-| Antivirus temps réel | Validation sur Windows physique | Non implémenté |
-| IDS/IPS réseau réel | Captures et scénarios contrôlés | Non implémenté |
-Une CI verte ne signifie pas que les fonctions non implémentées sont opérationnelles. Aucun résultat QEMU ne sera présenté comme preuve matérielle.
+| SHA-256 | Tests présents | Vecteur connu; ne valide pas l'intégrité de la machine |
+| Scanner fichier | Tests présents | Marqueur de test uniquement; lecture seule |
+| Scanner récursif | Tests présents | Parcours borné, non-modification, limite de fichiers; lien symbolique testé sur Unix |
+| IDS | Tests présents | Événements synthétiques fournis au moteur |
+| Politique IPS | Tests présents | Décision abstraite; aucun paquet bloqué |
+| Remédiation | Tests présents | Planification seulement; aucune suppression exécutée |
+| Scope TCP | Tests présents | Allowlist exacte et limites |
+| CI GitHub | En attente de résultat du HEAD | Runner Windows; vérifier chaque exécution |
+| ETW / WFP | NOT_IMPLEMENTED | Aucun collecteur ni filtre Windows |
+| Antivirus temps réel | NOT_IMPLEMENTED | Aucun minifilter, service ou protection comportementale |
+| Validation sur matériel physique | NOT_VALIDATED | Aucun essai physique documenté |
+
+Les tests locaux et CI ne prouvent pas une protection opérationnelle. Une simulation ou QEMU ne constitue pas une preuve sur matériel réel. Le scanner repose actuellement sur une signature de démonstration et ne doit pas être utilisé comme antivirus de production.

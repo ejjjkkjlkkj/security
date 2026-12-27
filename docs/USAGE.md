@@ -1,35 +1,49 @@
-# Utilisation de la fondation
+# Utilisation
 
-Compiler :
+## Compilation
+
 ```powershell
 cargo build --release
 ```
 
-Calculer l'empreinte d'un fichier :
+## Empreinte SHA-256
+
 ```powershell
 cargo run -- hash .\fichier.bin
 ```
 
-Scanner un fichier en lecture seule :
+## Analyse d'un fichier
+
 ```powershell
 cargo run -- scan .\fichier.bin
 ```
 
-Le scanner embarque uniquement un marqueur de test antivirus inoffensif. Code retour : 0 sans correspondance, 10 si marqueur trouvé, 2 en cas d'erreur.
+## Analyse récursive d'un répertoire
 
-Analyser des événements réseau exportés :
+```powershell
+cargo run -- scan-dir C:\\Users\\Public\\Downloads
+```
+
+Le scan est en lecture seule. Il ne suit pas les liens symboliques, ignore les fichiers non réguliers et applique les limites suivantes : 10 000 fichiers, 1 Gio cumulé, 64 Mio par fichier. Le rapport JSON contient le nombre de fichiers analysés, le volume, les fichiers ignorés, les erreurs, les correspondances et l'indicateur de limite atteinte.
+
+Codes retour : 0 sans correspondance, 10 si une signature est trouvée, 2 en cas d'erreur. La base embarquée ne contient qu'un marqueur de test inoffensif; un résultat NO_MATCH ne signifie pas que le fichier est sain.
+
+## Analyse IDS d'événements importés
+
 ```powershell
 cargo run -- ids .\examples\network-events.json
 ```
 
-L'entrée IDS est un tableau JSON de NetworkEvent. Exemple fourni dans `examples/network-events.json`. Le moteur corrèle uniquement les événements donnés; aucun paquet n'est capturé, aucune adresse n'est bloquée.
+Le moteur traite un tableau JSON de NetworkEvent fourni par l'opérateur. Il ne capture aucun paquet, ne lit pas ETW et ne bloque aucune adresse.
 
-## Exemple d'intégration
-Les modules Rust peuvent être appelés depuis un futur service Windows. Le service devra valider la source des événements, leur horodatage, leur intégrité et leur provenance avant toute décision d'enforcement.
+## Inventaire TCP autorisé
 
-Inventaire TCP borné d'un hôte explicitement autorisé :
 ```powershell
 cargo run -- probe 127.0.0.1 22,80,443 --authorize 127.0.0.1
 ```
 
-L'adresse passée à `--authorize` doit correspondre exactement à la cible. Le moteur refuse toute cible hors allowlist, limite la requête à 32 ports TCP, effectue des connexions séquentielles avec délai court et n'envoie aucun payload applicatif. N'utiliser que sur une machine administrée ou avec autorisation explicite.
+L'adresse autorisée doit correspondre exactement à la cible. Maximum 32 ports TCP, connexions séquentielles, délai court, aucun payload applicatif. Utiliser uniquement sur un système administré ou avec autorisation explicite.
+
+## Ce que ces commandes ne font pas
+
+Pas de protection temps réel, pas de capture réseau, pas de blocage WFP, pas de suppression/quarantaine réelle, pas d'exploitation, pas de DDoS.
