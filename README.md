@@ -1,33 +1,39 @@
 # ADM Security
 
-Plateforme de sécurité endpoint et réseau, avec priorité à la défense, à l'auditabilité et aux tests autorisés.
+Plateforme de sécurité endpoint et réseau, orientée défense, auditabilité et exploitation locale.
 
-## Fonctionnalités présentes dans cette branche
+## Persistance et base de données
 
-- Empreinte SHA-256 de fichiers.
-- Analyse fichier en lecture seule avec base de signatures de démonstration.
-- Analyse récursive de répertoires, bornée à 10 000 fichiers, 1 Gio cumulés et 64 Mio par fichier; les liens symboliques ne sont pas suivis.
-- IDS sur événements JSON importés : balayage de ports, échecs d'authentification et indicateurs DNS de test.
-- Moteur de politique IPS abstrait, audit par défaut.
-- Planificateur de remédiation avec seuil de confiance, protection des chemins système et approbation explicite.
+ADM Security embarque SQLite (rusqlite + SQLite bundled). La base est créée automatiquement, versionnée et conserve les exécutions d'analyse ainsi que les détections, empreintes SHA-256 et identifiants de signatures. Les écritures sont transactionnelles; WAL, clés étrangères et synchronisation FULL sont activés.
+
+- Windows : `%LOCALAPPDATA%\ADM Security\data\security.db`
+- Linux/macOS : `$XDG_DATA_HOME/ADM Security/data/security.db` ou `~/.local/share/ADM Security/data/security.db`
+- Chemin personnalisé : variable d'environnement `ADM_SECURITY_DB`
+
+Commandes : `adm-security db status`, `adm-security db integrity`. Chaque commande `scan` et `scan-dir` persiste ses résultats avant de retourner.
+
+## Fonctions actuellement livrées
+
+- SHA-256.
+- Analyse fichier et répertoire en lecture seule.
+- Persistance SQLite des exécutions et détections.
+- IDS sur événements JSON importés.
+- Moteur de politique IPS abstrait (aucun filtrage réseau natif).
+- Planificateur de remédiation avec garde-fous (aucune suppression/quarantaine réelle).
 - Journal d'audit JSONL.
-- Inventaire TCP borné pour une IP explicitement autorisée, sans payload ni exploitation.
+- Inventaire TCP limité à une IP explicitement autorisée.
 
-## Limites importantes
+## État produit : PARTIAL — pas encore un antivirus/EDR complet
 
-Le moteur de signatures intégré ne contient qu'un marqueur EICAR de test inoffensif. Il ne s'agit pas d'une base antivirus commerciale ou communautaire. Le scanner ne fournit aucune protection temps réel.
+La base de signatures intégrée contient uniquement un marqueur de test inoffensif. Aucun moteur multi-format, aucune base de signatures de production, aucune protection temps réel, aucune collecte ETW, aucune intégration Windows Defender, aucun blocage WFP, aucun service Windows et aucune remédiation effective ne sont encore livrés.
 
-L'IDS ne capture pas le réseau et ne lit pas encore ETW. Le moteur IPS n'appelle pas WFP et ne bloque aucun paquet. Le planificateur de remédiation ne supprime ni ne met en quarantaine réellement les fichiers. Aucun pilote noyau ou service Windows de protection n'est livré.
+Le stockage SQLite est opérationnel au niveau du code et doit être confirmé par la CI Windows. Il ne faut pas interpréter un scan sans correspondance comme une preuve d'innocuité.
 
-Aucune fonctionnalité DDoS offensive n'est prévue. Les futurs contrôles DDoS seront strictement défensifs.
+Aucune fonctionnalité DDoS offensive. Les fonctions de détection et d'atténuation prévues sont strictement défensives.
 
 ## Validation
 
-Les tests GitHub Actions valident uniquement le code exécuté dans le runner. Ils ne prouvent pas le fonctionnement sur un poste Windows physique. QEMU != validation matérielle.
-
-## Compilation
-
-Prérequis : Rust stable.
+Les tests du runner GitHub Actions valident le code sur le runner Windows. Ils ne prouvent pas le fonctionnement sur le poste physique. QEMU != validation matérielle.
 
 ```powershell
 cargo fmt --all
@@ -36,4 +42,4 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release --workspace
 ```
 
-Voir [docs/USAGE.md](docs/USAGE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/VALIDATION.md](docs/VALIDATION.md) et [SECURITY.md](SECURITY.md).
+Voir `docs/DATABASE.md`, `docs/USAGE.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION.md` et `SECURITY.md`.

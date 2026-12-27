@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 pub mod audit;
+pub mod database;
 pub mod directory_scan;
 pub mod hash;
 pub mod ids;

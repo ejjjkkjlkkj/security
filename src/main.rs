@@ -1,4 +1,4 @@
-use adm_security::{directory_scan, hash, ids, lab_probe, scan, signatures::SignatureDatabase, PRODUCT_NAME};
+use adm_security::{database::SecurityDatabase, directory_scan, hash, ids, lab_probe, scan, signatures::SignatureDatabase, PRODUCT_NAME};
 use std::{env, fs::File, net::IpAddr, path::Path};
 
 fn print_json<T: serde::Serialize>(value: &T) {
@@ -8,6 +8,10 @@ fn print_json<T: serde::Serialize>(value: &T) {
 fn fail(message: impl std::fmt::Display) -> ! {
     eprintln!("ERROR: {message}");
     std::process::exit(2);
+}
+
+fn open_database() -> SecurityDatabase {
+    SecurityDatabase::open_default().unwrap_or_else(|error| fail(format!("database unavailable: {error}")))
 }
 
 fn main() {
@@ -24,7 +28,9 @@ fn main() {
         (Some("scan"), Some(path)) => match scan::scan_file(Path::new(&path), &database) {
             Ok(finding) => {
                 let matched = !finding.matched_signatures.is_empty();
-                print_json(&finding);
+                let mut db = open_database();
+                let stored = db.record_file_scan(&finding).unwrap_or_else(|error| fail(format!("scan result not persisted: {error}")));
+                print_json(&serde_json::json!({"finding": finding, "database_scan_id": stored.scan_id, "persisted": true}));
                 if matched { std::process::exit(10); }
             }
             Err(error) => fail(error),
@@ -34,11 +40,25 @@ fn main() {
         ) {
             Ok(report) => {
                 let matched = !report.findings.is_empty();
-                print_json(&report);
+                let mut db = open_database();
+                let stored = db.record_directory_scan(&report).unwrap_or_else(|error| fail(format!("scan result not persisted: {error}")));
+                print_json(&serde_json::json!({"report": report, "database_scan_id": stored.scan_id, "persisted": true}));
                 if matched { std::process::exit(10); }
             }
             Err(error) => fail(error),
         },
+        (Some("db"), Some(action)) if action == "status" || action == "integrity" => {
+            let db = open_database();
+            if action == "status" {
+                let status = db.status().unwrap_or_else(|error| fail(error));
+                print_json(&status);
+                if status.integrity != "ok" { std::process::exit(3); }
+            } else {
+                let result = db.verify_integrity().unwrap_or_else(|error| fail(error));
+                println!("{result}");
+                if result != "ok" { std::process::exit(3); }
+            }
+        }
         (Some("ids"), Some(path)) => match File::open(&path) {
             Ok(file) => match serde_json::from_reader::<_, Vec<ids::NetworkEvent>>(file) {
                 Ok(events) => {
@@ -71,15 +91,17 @@ fn main() {
             }
         }
         _ => {
-            println!("{PRODUCT_NAME} — defensive security foundation");
+            println!("{PRODUCT_NAME} — defensive endpoint and network security");
             println!("Usage:");
             println!("  adm-security hash <file>");
-            println!("  adm-security scan <file>");
-            println!("  adm-security scan-dir <directory>");
+            println!("  adm-security scan <file>       (results persisted in SQLite)");
+            println!("  adm-security scan-dir <directory> (results persisted in SQLite)");
+            println!("  adm-security db status");
+            println!("  adm-security db integrity");
             println!("  adm-security ids <events.json>");
             println!("  adm-security probe <IP> <ports_csv> --authorize <same_IP>");
-            println!("Directory scan: read-only, no symlink traversal, 10,000 files / 1 GiB total / 64 MiB per file.");
-            println!("The built-in signature is a harmless test marker, not a production malware database.");
+            println!("Database: ADM_SECURITY_DB overrides the per-user SQLite database path.");
+            println!("NOTICE: built-in signatures are test-only; no real-time protection is included yet.");
         }
     }
 }
