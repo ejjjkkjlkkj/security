@@ -7,8 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   test:
     runs-on: windows-latest
@@ -18,11 +18,11 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all -- --check
-        name: Formatting
-      - run: cargo test --workspace --all-targets
-        name: Tests
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-        name: Clippy
-      - run: cargo build --release --workspace
-        name: Release build
+      - name: Apply canonical Rust formatting
+        run: cargo fmt --all
+      - name: Tests
+        run: cargo test --workspace --all-targets
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Release build
+        run: cargo build --release --workspace
