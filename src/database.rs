@@ -1,5 +1,5 @@
 use crate::{directory_scan::DirectoryScanReport, scan::FileFinding};
-use rusqlite::{params, Connection, OptionalExtension, Transaction};
+use rusqlite::{params, Connection, Transaction};
 use std::{env, fs, io, path::{Path, PathBuf}, time::Duration};
 
 const SCHEMA_VERSION: i64 = 1;
@@ -97,7 +97,7 @@ impl SecurityDatabase {
 
     pub fn record_file_scan(&mut self, finding: &FileFinding) -> rusqlite::Result<StoredScan> {
         let tx = self.connection.transaction()?;
-        let scan_id = insert_run(&tx, "file", &finding.path, 1, 0, 0, 0, false)?;
+        let file_size = fs::metadata(&finding.path).map(|metadata| metadata.len()).unwrap_or(0);\n        let scan_id = insert_run(&tx, "file", &finding.path, 1, file_size, 0, 0, false)?;
         insert_finding(&tx, scan_id, finding)?;
         tx.commit()?;
         Ok(StoredScan { scan_id, stored_files: 1 })
